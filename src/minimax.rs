@@ -12,7 +12,7 @@ pub type Heuristic = fn(&Board) -> i32;
 
 /// What your agent is called in standings. Change this when you enter the tournament:
 /// letters, digits and underscores only, up to 20 characters.
-pub const AGENT_NAME: &str = "Minimax";
+pub const AGENT_NAME: &str = "6767";
 
 pub struct Minimax {
     /// How many moves ahead to look. `usize::MAX` means all the way to the end.
@@ -146,14 +146,79 @@ impl Agent for Minimax {
 
 /// The simplest heuristic: who is ahead right now. Ours, kept so you have something to
 /// measure yours against.
-pub fn score_only(board: &Board) -> i32 {
-    board.score()
-}
-
-/// Your heuristic: a guess at how the game will end from a position that isn't finished.
-/// Positive favors X, negative favors O, and the units are runs of three, like `score()`.
 pub fn my_heuristic(board: &Board) -> i32 {
-    // Checkpoint 3. `board.score()` is a reasonable first guess: it says who is ahead.
-    // It's also blind to everything that hasn't finished yet. Make it see more.
-    board.score()
+    let mut score = board.score() * 3;
+    let size = board.size();
+
+    let directions: [(isize, isize); 4] = [
+        (0, 1),
+        (1, 0),
+        (1, 1),
+        (1, -1),
+    ];
+
+    for row in 0..size {
+        for col in 0..size {
+            for (dr, dc) in directions {
+
+                // Convert coordinates to signed integers
+                let r = row as isize;
+                let c = col as isize;
+
+                // Calculate coordinates of the third cell
+                let end_row = r + 2 * dr;
+                let end_col = c + 2 * dc;
+
+                // Check boundaries
+                if end_row < 0
+                    || end_col < 0
+                    || end_row >= size as isize
+                    || end_col >= size as isize
+                {
+                    continue;
+                }
+
+                // Access the three cells
+                let cells = [
+                    board.cell(row, col),
+                    board.cell(
+                        (r + dr) as usize,
+                        (c + dc) as usize,
+                    ),
+                    board.cell(
+                        end_row as usize,
+                        end_col as usize,
+                    ),
+                ];
+
+                // Initialize counters
+                let mut x_count = 0;
+                let mut o_count = 0;
+                let mut empty_count = 0;
+
+                // Count symbols
+                for cell in cells {
+                    match cell {
+                        Cell::X => x_count += 1,
+                        Cell::O => o_count += 1,
+                        Cell::Empty => empty_count += 1,
+                        Cell::Wall => {},
+                    }
+                }
+
+                // Evaluate partial runs
+                if x_count == 2 && empty_count == 1 {
+                    score += 2;
+                } else if x_count == 1 && empty_count == 2 {
+                    score += 1;
+                } else if o_count == 2 && empty_count == 1 {
+                    score -= 2;
+                } else if o_count == 1 && empty_count == 2 {
+                    score -= 1;
+                }
+            }
+        }
     }
+
+    score
+}

@@ -1,10 +1,10 @@
 # Project 3: Tic Tac Toe
 
-**Author:** _your name here_
+**Author:** Damian Chin
 
-**GitHub username:** _the account your project repos are under_
+**GitHub username:** chinleaf
 
-**Agent name for the tournament:** _letters, digits and underscores, up to 20 characters. Set `AGENT_NAME` in `src/minimax.rs` to match_
+**Agent name for the tournament:** 6767
 
 
 
@@ -66,11 +66,11 @@ Answer the questions from the project handout here, under the headings below. Le
 **Write the answers yourself.** AI can help you understand a question, but the words here have to be yours. The AI citation at the end is required: what you used, for what, and how. If you used none, say so.
 
 ### 1. Clone or undo
-
+I chose to apply the move and undo it after each recursive call. This allows me to reuse the same board instead of creating a new one every time. Cloning would take up more memory and time since it would have to copy the entire board for every move being considered.
 ### 2. One trait, many agents
-
+If we used an enum, adding a classmate's agent would require us to modify the enum and add another case to the match statement. With traits, we can just create another struct that implements the Agent trait without changing the existing agents. However, using an enum might make the code easier to follow since all the different agents would be handled in one place.
 ### 3. Why `Vec<Box<dyn Agent>>`
-
+Vec<Agent> doesn't compile because Agent is a trait, not a concrete type. Vec<dyn Agent> doesn't compile because the different agents can have different sizes, and a vector needs to know the size of its elements. Using Box fixes this by storing the agents on the heap and storing pointers of the same size in the vector.
 ### 4. How big is the tree
 
 ### 5. Your heuristic
